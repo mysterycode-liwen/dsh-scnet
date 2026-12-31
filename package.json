@@ -1,6 +1,6 @@
 {
   "name": "@mysterycode-liwen/dsh-scnet",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "SCNet account/password sign-in, automatic daily benefits claim, and OpenAI-compatible model provider for DeepSeek Harness.",
   "type": "module",
   "main": "lib/index.js",

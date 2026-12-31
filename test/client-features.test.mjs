@@ -28,3 +28,10 @@ test('settings page loads today flow ledger and can force a fresh query', () => 
   assert.match(serverSource, /route\('\/benefits\/flow'/);
   assert.match(serverSource, /requestBody\.fresh === true/);
 });
+
+test('daily auto-claim switch turns green when checked', () => {
+  assert.match(
+    clientSource,
+    /\.dsh-scnet-switch-input:checked \+ \.dsh-scnet-switch-track\s*\{\s*background-color:\s*#16a34a\s*!important;/,
+  );
+});
