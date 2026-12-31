@@ -1,4 +1,7 @@
+# dsh-scnet bundle patch: installs the SCNet plugin row.
+# The loader row must use the published package name so client-modules can
+# resolve its package.json when scanning dsh.client.
 - insert:
     - id: dsh-scnet
-      name: dsh-scnet
+      name: '@mysterycode-liwen/dsh-scnet'
       config: {}

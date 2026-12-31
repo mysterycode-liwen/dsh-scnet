@@ -12,13 +12,15 @@
 
 ## 安装
 
-本仓库是一个 DSH 插件 bundle，尚未发布到 npm。先克隆仓库：
+已发布到 npm：[`@mysterycode-liwen/dsh-scnet`](https://www.npmjs.com/package/@mysterycode-liwen/dsh-scnet)。
+
+在 DSH 的「插件」页选择 npm 安装，输入包名 `@mysterycode-liwen/dsh-scnet@latest`，安装后启用「SCNet」。也可以克隆仓库后选择本地安装：
 
 ```powershell
 git clone https://github.com/mysterycode-liwen/dsh-scnet.git
 ```
 
-然后在 DSH 的「插件」页选择本地安装，指向克隆下来的 `dsh-scnet` 目录（包含 `package.json`），启用 `dsh-scnet`。宿主需已启用 `@deepseek-ai/dsh-web` 的 LLM 适配层（含 `PiAiAdapter`）。本插件不依赖旧的手机号验证码插件。
+本地安装时指向克隆下来的 `dsh-scnet` 目录（包含 `package.json`）。宿主需已启用 `@deepseek-ai/dsh-web` 的 LLM 适配层（含 `PiAiAdapter`）。本插件不依赖旧的手机号验证码插件。
 
 ## 使用
 
