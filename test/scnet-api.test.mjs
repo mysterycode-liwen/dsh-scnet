@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { toStorePayload } from '../lib/record-payload.js';
 import {
   absorbCookies,
   cookieHeader,
@@ -94,4 +95,20 @@ test('redeem status recognizes both boolean and status-code payloads', () => {
   assert.equal(parseClaimedStatus({ status: 0 }), false);
   assert.equal(parseClaimedStatus({ status: '20' }), undefined);
   assert.equal(parseClaimedStatus({}), undefined);
+});
+
+test('credential record payloads never contain undefined fields', () => {
+  const payload = toStorePayload({
+    v: 1,
+    session: {
+      cookies: { sid: 'abc' },
+      user: { userId: '1', userName: undefined, mobile: undefined, institution: undefined },
+    },
+    rememberPassword: true,
+    lastAutoDate: null,
+  });
+  assert.deepEqual(payload.session.user, { userId: '1' });
+  assert.equal('userName' in payload.session.user, false);
+  assert.equal(payload.rememberPassword, true);
+  assert.equal(payload.lastAutoDate, null);
 });
