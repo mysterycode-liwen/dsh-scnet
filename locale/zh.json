@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "SCNet 模型提供方",
+    "description": "使用 SCNet 账号密码登录，注册 OpenAI 兼容的 scnet-password 模型提供方（SCNet-Max），自动保持模型服务 Key 有效，每个北京自然日至多自动领取一次每日 Token 福利，并支持从本机 DSH 凭据保险箱一键填入登录表单。账号会话与可选的记住密码只保存在 DSH 本机凭据存储中；状态页仅展示账号元数据与布尔状态，不会展示任何密钥。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}
