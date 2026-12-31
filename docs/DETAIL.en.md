@@ -7,6 +7,7 @@ This plugin connects SCNet (www.scnet.cn) to DeepSeek Harness:
 - **Password sign-in**: enter your account and password under "Settings → SCNet"; the plugin completes SCNet's RSA-encrypted login locally and exchanges it for a session.
 - **Model key ready automatically**: after a successful sign-in the plugin obtains the model-service key and registers the OpenAI-compatible provider `scnet-password` (model `SCNet-Max`), selectable in the conversation model picker.
 - **Automatic daily benefits claim**: when enabled, at most one automatic claim attempt is made per Beijing calendar day; accounts without real-name verification are blocked with a dedicated link to the verification page.
+- **Composer Tokens pill**: shows the balance whenever the active conversation uses any model from this plugin's SCNet provider, auto-refreshes every 60 seconds, refreshes on click, and turns orange below 1,000,000; the settings page also lists today's income/expense records.
 - **Credential vault**: fill the sign-in form from the local DSH credential vault in one click; with "remember password" checked, the password and session are stored only in DSH's local credential storage.
 
 ## Usage

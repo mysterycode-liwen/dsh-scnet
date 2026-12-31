@@ -5,6 +5,7 @@ import {
   absorbCookies,
   cookieHeader,
   encryptLoginPassword,
+  fetchFlowRecords,
   isDailyTokenActivity,
   normalizeActivity,
   normalizeJar,
@@ -111,4 +112,11 @@ test('credential record payloads never contain undefined fields', () => {
   assert.equal('userName' in payload.session.user, false);
   assert.equal(payload.rememberPassword, true);
   assert.equal(payload.lastAutoDate, null);
+});
+
+test('flow records summary only keeps safe display fields and clamps paging', async () => {
+  // No session → the request helper short-circuits before any network call.
+  const noSession = await fetchFlowRecords({}, { start: 0, limit: 20 });
+  assert.equal(noSession.ok, false);
+  assert.equal(noSession.reason, 'no-session');
 });

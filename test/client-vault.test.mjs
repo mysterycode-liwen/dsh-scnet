@@ -7,23 +7,34 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webcrypto } from 'node:crypto';
+import { buildClientSource, renderBridgeBlock } from '../scripts/build-client.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const clientSource = fs.readFileSync(path.join(root, 'lib', 'client.js'), 'utf8');
+const bridgeSource = fs.readFileSync(path.join(root, 'lib', 'vault-bridge.js'), 'utf8');
 
 const BRIDGE_KEY = '@mysterycode-liwen/dsh-credential-vault/bridge/v1';
 const REGISTRY_KEY = '@mysterycode-liwen/dsh-credential-vault/registry/v1';
 
 function extractBridgeFactory() {
-  const start = clientSource.indexOf('    function createVaultV1Client(options) {');
-  assert.ok(start >= 0, 'embedded createVaultV1Client not found in lib/client.js');
-  const end = clientSource.indexOf('    const SECTION_ID = ', start);
-  assert.ok(end > start, 'end marker after createVaultV1Client not found');
+  const start = clientSource.indexOf('    /* @vault-bridge:start */');
+  const end = clientSource.indexOf('    /* @vault-bridge:end */', start);
+  assert.ok(start >= 0 && end > start, 'vault-bridge markers not found in lib/client.js');
   const source = clientSource.slice(start, end);
   assert.equal(source.includes('module.exports'), false, 'embedded bridge must not overwrite module.exports');
   // Evaluating the embedded block returns the createVaultV1Client factory.
   return new Function(`${source}\nreturn createVaultV1Client;`)();
 }
+
+test('lib/client.js embeds the exact bridge source from lib/vault-bridge.js', () => {
+  const expected = renderBridgeBlock(bridgeSource);
+  const start = clientSource.indexOf('    /* @vault-bridge:start */\n');
+  const end = clientSource.indexOf('\n    /* @vault-bridge:end */');
+  assert.ok(start >= 0 && end > start, 'vault-bridge markers not found in lib/client.js');
+  const actual = clientSource.slice(start + '    /* @vault-bridge:start */\n'.length, end);
+  assert.equal(actual, expected, 'run `npm run build` after editing lib/vault-bridge.js');
+  assert.equal(buildClientSource(clientSource, bridgeSource), clientSource);
+});
 
 // Mirror the vault's own discovery rules (dsh-credential-vault/index.js).
 function stripJsComments(src) {
