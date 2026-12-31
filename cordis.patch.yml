@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-scnet
+      name: dsh-scnet
+      config: {}
