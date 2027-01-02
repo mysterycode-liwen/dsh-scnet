@@ -1,6 +1,6 @@
-// Inlines the credential-vault bridge source into lib/client.js.
-// lib/client.js is loaded as a single browser module by DSH, so it cannot
-// import sibling files at runtime; lib/vault-bridge.js stays the source of truth.
+// Assembles the single-file browser client from lib/client-parts and inlines
+// the credential-vault bridge. lib/client.js is loaded as one module by DSH,
+// so it cannot import sibling files at runtime.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bridgePath = path.join(root, 'lib', 'vault-bridge.js');
 const clientPath = path.join(root, 'lib', 'client.js');
+const partsDir = path.join(root, 'lib', 'client-parts');
 const START = '    /* @vault-bridge:start */';
 const END = '    /* @vault-bridge:end */';
 
@@ -28,14 +29,30 @@ export function buildClientSource(clientSource, bridgeSource) {
   return `${clientSource.slice(0, start)}${START}\n${block}\n${clientSource.slice(end)}`;
 }
 
+export function listClientParts(dir = partsDir) {
+  return fs.readdirSync(dir)
+    .filter((name) => name.endsWith('.js'))
+    .sort();
+}
+
+export function assembleClientSource(parts, bridgeSource) {
+  if (!Array.isArray(parts) || parts.length === 0) {
+    throw new Error('no client source parts found in lib/client-parts');
+  }
+  const assembled = buildClientSource(parts.join('\n'), bridgeSource);
+  return assembled.endsWith('\n') ? assembled : `${assembled}\n`;
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   const bridgeSource = fs.readFileSync(bridgePath, 'utf8');
-  const clientSource = fs.readFileSync(clientPath, 'utf8');
-  const next = buildClientSource(clientSource, bridgeSource);
-  if (next !== clientSource) {
+  const parts = listClientParts().map((name) => fs.readFileSync(path.join(partsDir, name), 'utf8').replace(/\s+$/, ''));
+  if (parts.length === 0) throw new Error('no client source parts found in lib/client-parts');
+  const next = assembleClientSource(parts, bridgeSource);
+  const current = fs.existsSync(clientPath) ? fs.readFileSync(clientPath, 'utf8') : '';
+  if (next !== current) {
     fs.writeFileSync(clientPath, next);
-    console.log('[build-client] inlined lib/vault-bridge.js into lib/client.js');
+    console.log('[build-client] assembled lib/client-parts and inlined lib/vault-bridge.js into lib/client.js');
   } else {
     console.log('[build-client] lib/client.js is up to date');
   }

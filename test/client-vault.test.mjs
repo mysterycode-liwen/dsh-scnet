@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { webcrypto } from 'node:crypto';
-import { buildClientSource, renderBridgeBlock } from '../scripts/build-client.mjs';
+import { assembleClientSource, buildClientSource, renderBridgeBlock } from '../scripts/build-client.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const clientSource = fs.readFileSync(path.join(root, 'lib', 'client.js'), 'utf8');
@@ -34,6 +34,17 @@ test('lib/client.js embeds the exact bridge source from lib/vault-bridge.js', ()
   const actual = clientSource.slice(start + '    /* @vault-bridge:start */\n'.length, end);
   assert.equal(actual, expected, 'run `npm run build` after editing lib/vault-bridge.js');
   assert.equal(buildClientSource(clientSource, bridgeSource), clientSource);
+});
+
+test('lib/client.js matches the ordered lib/client-parts source fragments', () => {
+  const partsDir = path.join(root, 'lib', 'client-parts');
+  const parts = fs.readdirSync(partsDir)
+    .filter((name) => name.endsWith('.js'))
+    .sort()
+    .map((name) => fs.readFileSync(path.join(partsDir, name), 'utf8').replace(/\s+$/, ''));
+  assert.ok(parts.length >= 6, 'client source should stay split into ordered fragments');
+  const assembled = assembleClientSource(parts, bridgeSource);
+  assert.equal(assembled, clientSource, 'run `npm run build` after editing lib/client-parts');
 });
 
 // Mirror the vault's own discovery rules (dsh-credential-vault/index.js).

@@ -90,25 +90,27 @@ npm run check
 npm test
 ```
 
-修改 `lib/vault-bridge.js`（凭据保险箱加密桥源码）后，请运行 `npm run build` 将其重新内联进 `lib/client.js`；`npm test` 会校验两者是否同步。发布前 `prepublishOnly` 会自动运行语法检查与测试。
+浏览器端源码按功能拆在 `lib/client-parts/`（头部与保险箱槽、核心工具、Tokens 胶囊、设置页各区、登录卡片、插件注册）。修改片段或 `lib/vault-bridge.js`（凭据保险箱加密桥源码）后，请运行 `npm run build` 生成单文件 `lib/client.js`；`npm test` 会校验片段顺序、保险箱内联与最终产物是否同步。发布前 `prepublishOnly` 会自动运行语法检查与测试。
 
 `npm pack` 之前会由 `prepack` 自动构建客户端。CI 在 Linux 的 Node 22/24 上执行 `npm run build`、`git diff --exit-code -- lib/client.js`、`npm run check`、`npm test` 和 `npm pack --dry-run`，确保构建产物与提交一致。
 
 目录结构：
 
-- `lib/index.js`：DSH 插件入口，注册设置页 API、定时领取和 `PiAiAdapter` 模型提供方。
+- `lib/index.js`：DSH 插件入口，注册设置页 API、定时领取和 `PiAiAdapter` 模型提供方；SCNet 调用与定时器支持通过 `apply(ctx, { dependencies })` 注入，便于离线集成测试（生产环境无需配置）。
 - `lib/scnet-api.js`：SCNet 登录、Key 换取、福利查询/领取协议，仅依赖 Node 内置模块。
 - `lib/claim-policy.js`：每日自动领取的预留、退避、次数上限与结果分类（纯函数）。
 - `lib/cache-policy.js`：福利缓存 TTL、Cookie 比较等纯函数。
 - `lib/stream-retry.js`：模型流在 401/403 时自动刷新 Key 并安全重试一次。
-- `lib/client.js`：DSH Web 设置页面板（浏览器端模块，单文件加载；内含从 `lib/vault-bridge.js` 构建的凭据保险箱加密桥）。
+- `lib/client-parts/`：浏览器端源码片段，按文件名前缀顺序拼装，日常开发修改这里。
+- `lib/client.js`：由片段构建出的 DSH Web 设置页面板单文件产物（内含从 `lib/vault-bridge.js` 内联的凭据保险箱加密桥），不要手改。
 - `lib/vault-bridge.js`：凭据保险箱 ECDH + AES-GCM 加密桥的独立源码（由 `npm run build` 内联到 `lib/client.js`）。
-- `scripts/build-client.mjs`：将 `lib/vault-bridge.js` 内联到 `lib/client.js` 的构建脚本。
+- `scripts/build-client.mjs`：拼装 `lib/client-parts/` 并将 `lib/vault-bridge.js` 内联到 `lib/client.js` 的构建脚本。
 - `lib/http.js`：仅 owner 可访问的设置路由与有界 JSON 请求解析。
 - `test/scnet-api.test.mjs`：RSA 加密、Cookie、活动筛选与状态解析的离线单元测试（不会登录真实账号）。
 - `test/client-vault.test.mjs`：凭据保险箱接入的离线测试：验证保险箱能发现 `dsh-scnet`/`SCNet` 可授权对象，并用测试用加密桥走通 ECDH + AES-GCM 读取流程（不会访问真实保险箱数据）。
 - `test/policy.test.mjs`：自动领取策略与缓存策略的离线单元测试。
 - `test/stream-retry.test.mjs`：401/403 流式重试、失败不循环与不重复输出的离线单元测试。
+- `test/routes.test.mjs`：用内存凭据保险箱和假依赖调用真实路由处理器的集成测试，覆盖权限/方法校验、不落盘密码、登录与 Key 刷新、并发单飞、福利缓存/流水、手动与自动领取及登出清理（不会访问真实账号）。
 - `cordis.patch.yml`：DSH bundle 声明。
 
 本插件仅供个人账号使用；请遵守 SCNet 的服务条款。
