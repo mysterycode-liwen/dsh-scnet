@@ -1,12 +1,33 @@
 {
   "name": "@mysterycode-liwen/dsh-scnet",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "SCNet account/password sign-in, automatic daily benefits claim, and OpenAI-compatible model provider for DeepSeek Harness.",
+  "license": "MIT",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "scnet",
+    "scnet-max",
+    "openai-compatible",
+    "llm-provider"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mysterycode-liwen/dsh-scnet.git"
+  },
+  "homepage": "https://github.com/mysterycode-liwen/dsh-scnet#readme",
+  "bugs": {
+    "url": "https://github.com/mysterycode-liwen/dsh-scnet/issues"
+  },
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
     "build": "node scripts/build-client.mjs",
-    "test": "node --test test/scnet-api.test.mjs test/client-vault.test.mjs test/client-features.test.mjs test/packaging.test.mjs"
+    "check": "node --check lib/index.js && node --check lib/client.js && node --check lib/scnet-api.js && node --check lib/vault-bridge.js && node --check lib/claim-policy.js && node --check lib/cache-policy.js && node --check lib/stream-retry.js",
+    "test": "node --test test/scnet-api.test.mjs test/client-vault.test.mjs test/client-features.test.mjs test/policy.test.mjs test/stream-retry.test.mjs test/packaging.test.mjs",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run check && npm test"
   },
   "exports": {
     ".": "./lib/index.js",

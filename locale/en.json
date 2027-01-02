@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "SCNet Provider",
-    "description": "Sign in with a SCNet account and password to register the OpenAI-compatible scnet-password provider (SCNet-Max), keep the model key fresh, claim daily token benefits automatically at most once per Beijing day, and fill the sign-in form from the local DSH credential vault. Account sessions and the optional remembered password are stored only in DSH's local credential storage; status pages show account metadata and booleans only, never secrets.",
-    "detail": "docs/DETAIL.md"
+    "description": "Sign in with a SCNet account and password to register the OpenAI-compatible scnet-password provider (SCNet-Max), keep the model key fresh, claim daily token benefits automatically with bounded retries (up to four attempts per Beijing day), and fill the sign-in form from the local DSH credential vault. Passwords are never stored; only the account session and model key are kept in DSH's local credential storage, and status pages never expose secrets.",
+    "detail": "docs/DETAIL.en.md"
   }
 }

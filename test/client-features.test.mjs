@@ -35,3 +35,61 @@ test('daily auto-claim switch turns green when checked', () => {
     /\.dsh-scnet-switch-input:checked \+ \.dsh-scnet-switch-track\s*\{\s*background-color:\s*#16a34a\s*!important;/,
   );
 });
+
+test('settings page no longer collects or stores a remembered password', () => {
+  assert.doesNotMatch(clientSource, /rememberPassword|记住密码|hasSavedPassword/);
+  assert.doesNotMatch(serverSource, /rememberPassword:\s*remember|password:\s*remember\s*\?/);
+  assert.match(serverSource, /scrubLegacyPassword/);
+  assert.match(serverSource, /const \{ password: _legacyPassword, rememberPassword: _legacyRemember, \.\.\.rest \} = base;/);
+});
+
+test('benefits refresh uses the cache unless the caller explicitly forces a refresh', () => {
+  assert.match(clientSource, /api\(API\.benefitsRefresh, \{ fresh: Boolean\(force\) \}\)/);
+  assert.match(clientSource, /runAction\('refresh', API\.benefitsRefresh, \{ fresh: true \}/);
+  assert.match(serverSource, /isBenefitsCacheFresh\(benefitsCache/);
+  assert.match(serverSource, /benefitsRefreshInflight/);
+  assert.match(serverSource, /persistCookies/);
+});
+
+test('settings polling pauses while the tab is hidden', () => {
+  assert.match(clientSource, /document\.visibilityState === 'hidden'\) return;\s*void loadStatus\(true\)/);
+  assert.match(clientSource, /addEventListener\('visibilitychange', onVisibility\)/);
+  assert.match(clientSource, /removeEventListener\('visibilitychange', onVisibility\)/);
+});
+
+test('host auto-claim retries failures with a reservation and daily cap', () => {
+  assert.match(serverSource, /planAutoAttempt\(state, today, \{ force \}\)/);
+  assert.match(serverSource, /planAutoOutcome\(\{ today, outcome, message, attempts: plan\.attempts \}\)/);
+  assert.match(serverSource, /savePatch\(\(cur\) => cur\.session\?\.user\?\.userId === userId \? plan\.reservation : \{\}\)/);
+  assert.match(serverSource, /maxAttempts: MAX_AUTO_ATTEMPTS_PER_DAY/);
+  assert.match(serverSource, /let sessionExpired = false;/);
+  assert.match(serverSource, /outcome = 'session-expired'/);
+});
+
+test('a key refresh that finishes after logout cannot write an API key back', () => {
+  assert.match(serverSource, /if \(!cur\.session \|\| \(userId && cur\.session\.user\?\.userId !== userId\)\) return \{\};/);
+  assert.match(serverSource, /if \(!committed\) \{\s*return \{ ok: false, code: 'not_logged_in'/);
+});
+
+test('manual and automatic claims share one single-flight lock', () => {
+  assert.match(serverSource, /function withClaimLock\(operation\)/);
+  assert.match(serverSource, /if \(claimInflight\) return claimInflight;/);
+  assert.match(serverSource, /return withClaimLock\(\(\) => runClaimUnlocked\(kind\)\);/);
+  assert.match(serverSource, /const task = withClaimLock\(async \(\) => \{/);
+  assert.match(serverSource, /result = await runClaimUnlocked\('auto'\);/);
+  assert.match(serverSource, /autoClaimInflight = task\.finally\(\(\) => \{\s*autoClaimInflight = undefined;/);
+});
+
+test('model streams refresh an expired key once after an auth failure', () => {
+  assert.match(serverSource, /class ScnetPiAiAdapter extends PiAiAdapter/);
+  assert.match(serverSource, /retryStreamOnceOnAuth\(/);
+  assert.match(serverSource, /refreshAfterAuthFailure/);
+  assert.match(serverSource, /模型服务 Key 已因 401\/403 自动刷新/);
+});
+
+test('CI verifies built client output and package contents before release', () => {
+  const workflow = readFileSync(new URL('.github/workflows/test.yml', root), 'utf8');
+  assert.match(workflow, /npm run build/);
+  assert.match(workflow, /git diff --exit-code -- lib\/client\.js/);
+  assert.match(workflow, /npm pack --dry-run/);
+});
